@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rm = false;
   const fine = window.matchMedia("(pointer: fine)").matches;
 
   /* year */
