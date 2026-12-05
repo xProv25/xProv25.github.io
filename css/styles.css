@@ -312,9 +312,3 @@ body {
   .bio { flex-direction: column; text-align: center; padding: 30px 24px; }
   .contact-card { padding: 40px 26px; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
-  html { scroll-behavior: auto; }
-  .tilt::before, .term-caret { display: none !important; }
-}
