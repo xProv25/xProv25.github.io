@@ -18,7 +18,54 @@
   addEventListener("scroll", upd, { passive: true });
   upd();
 
-  toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: rm ? "auto" : "smooth" }));
+  toTop.addEventListener("click", () => {
+    cancelWheel();
+    scrollTo({ top: 0, behavior: rm ? "auto" : "smooth" });
+  });
+
+  /* smooth wheel scroll */
+  let wheelTarget = scrollY;
+  let wheelCurrent = scrollY;
+  let wheelRaf = 0;
+  const cancelWheel = () => {
+    if (wheelRaf) {
+      cancelAnimationFrame(wheelRaf);
+      wheelRaf = 0;
+    }
+  };
+  const stepWheel = () => {
+    wheelCurrent += (wheelTarget - wheelCurrent) * 0.1;
+    if (Math.abs(wheelTarget - wheelCurrent) < 0.5) {
+      scrollTo({ top: wheelTarget, behavior: "instant" });
+      wheelRaf = 0;
+      return;
+    }
+    scrollTo({ top: wheelCurrent, behavior: "instant" });
+    wheelRaf = requestAnimationFrame(stepWheel);
+  };
+  if (!rm) {
+    addEventListener(
+      "wheel",
+      (e) => {
+        if (e.ctrlKey || e.deltaY === 0) return;
+        e.preventDefault();
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+        if (!wheelRaf) {
+          wheelCurrent = scrollY;
+          wheelTarget = scrollY;
+        }
+        wheelTarget = Math.max(0, Math.min(max, wheelTarget + e.deltaY * unit));
+        if (!wheelRaf) wheelRaf = requestAnimationFrame(stepWheel);
+      },
+      { passive: false }
+    );
+    document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", cancelWheel));
+    addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) cancelWheel();
+    });
+    addEventListener("touchstart", cancelWheel, { passive: true });
+  }
 
   /* mobile menu */
   const burger = document.getElementById("burger");
